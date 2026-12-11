@@ -10,7 +10,7 @@ type AccessTokenPayload = JwtPayload & {
 
 /**
  * Verifies `Authorization: Bearer <token>` and attaches the principal.
- * Put it in front of any protected route once business routes exist.
+ * Use it in front of protected resource routes.
  */
 export function authenticate(
   req: Request,

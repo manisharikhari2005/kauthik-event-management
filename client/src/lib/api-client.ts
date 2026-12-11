@@ -51,3 +51,23 @@ export async function apiRequest<T>(
 
   return payload.data;
 }
+
+export async function apiDownload(
+  path: string,
+  token: string,
+): Promise<Blob> {
+  const response = await fetch(`${siteConfig.apiBaseUrl}${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as
+      | { success: false; message: string; errors?: Record<string, string[]> }
+      | null;
+    throw new ApiError(
+      payload?.message ?? response.statusText,
+      response.status,
+      payload?.errors,
+    );
+  }
+  return response.blob();
+}

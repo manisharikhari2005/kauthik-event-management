@@ -5,7 +5,7 @@ organizations and communities. Organizations can create and publish events,
 configure ticket capacity and registration forms, collect public registrations,
 and manage attendees from an authenticated workspace.
 
-## Current implementation
+## Implemented features
 
 - Marketing landing page and responsive signup/login pages.
 - Organization signup and login backed by the API, with bcrypt password
@@ -37,12 +37,17 @@ and manage attendees from an authenticated workspace.
   Category, Registration, Registration Form, and Event Landing Page models.
   Registration answers and page/form configuration are stored as PostgreSQL
   JSONB.
-- The server calls `sequelize.sync()` at startup to create missing tables.
-  Versioned schema migrations are not configured.
+- The server synchronizes Sequelize models with PostgreSQL at startup.
 
 Event-management APIs require an organization JWT. Public event viewing and
 registration do not require an account. See
-[Planned features](#planned-features) for known production and product gaps.
+[Known limitations](#known-limitations) and
+[Planned features](#planned-features) for current gaps and future work.
+
+## Demo and deployment
+
+- Demo video: _[Add demo video URL before submission]_
+- Live deployment: _[Add live deployment URL before submission]_
 
 ## Technology stack
 
@@ -60,6 +65,8 @@ registration do not require an account. See
 ```text
 kauthik/
 ├── client/                         Next.js application
+│   ├── .env.example
+│   ├── package.json
 │   └── src/
 │       ├── app/                    Public, auth, dashboard, event, and attendee routes
 │       ├── components/             Authentication and event-management UI
@@ -69,19 +76,22 @@ kauthik/
 │       ├── services/               Typed event, ticket, and registration APIs
 │       └── types/                  Client API and domain types
 ├── server/                         Express API
+│   ├── .env.example
+│   ├── package.json
 │   └── src/
-│       ├── components/             UI component currently present in source
+│       ├── components/             Legacy auth form; not used by the API runtime
 │       ├── config/                 Environment and Sequelize configuration
 │       ├── controllers/            Auth, event, registration, and dashboard handlers
 │       ├── middleware/             Authentication, validation, and errors
 │       ├── models/                 Sequelize models and associations
 │       ├── routes/                 Auth, public, dashboard, and event routes
 │       ├── services/               Event, ticket, and registration logic
-│       ├── types/                  Express type augmentation
+│       ├── types/                  Express augmentation and domain types
 │       ├── utils/                  API errors and async-handler helper
 │       └── validators/             Zod request schemas
 ├── docs/                           Architecture, API, and database docs
 ├── package.json                    npm workspaces and root scripts
+├── package-lock.json               Workspace dependency lockfile
 └── .gitignore
 ```
 
@@ -101,14 +111,23 @@ kauthik/
 
 2. Create the local PostgreSQL database:
 
-   ```sh
+   ```text
    createdb kauthik_db
    ```
 
-   Ensure the PostgreSQL user and password you configure below can connect to
-   this database.
+   This command works in PowerShell and Unix-based shells when PostgreSQL's
+   command-line tools are on `PATH`. Ensure the PostgreSQL user and password
+   you configure below can connect to this database.
 
-3. Copy the tracked examples to local environment files:
+3. Copy the tracked examples to local environment files. In Windows
+   PowerShell:
+
+   ```powershell
+   Copy-Item client\.env.example client\.env.local
+   Copy-Item server\.env.example server\.env
+   ```
+
+   On macOS or Linux:
 
    ```sh
    cp client/.env.example client/.env.local
@@ -130,9 +149,6 @@ kauthik/
 
    The client is served at `http://localhost:3000` and the API at
    `http://localhost:4000`.
-
-The API currently synchronizes Sequelize models at startup. Production database
-schema management through migrations is planned and not yet available.
 
 ## Available API endpoints
 
@@ -175,7 +191,7 @@ Ticket capacity is checked in a PostgreSQL transaction while locking the
 event/ticket rows. A category cannot be oversold, registrations use a unique
 event-and-email constraint, and categories or events with registrations
 cannot be deleted. Registration confirmations are shown in the registering
-browser tab; email delivery is not implemented.
+browser tab.
 
 The JSON API uses a `{ "success": true, "data": ... }` success envelope and a
 `{ "success": false, "message": "...", "errors": ... }` failure envelope. The
@@ -195,14 +211,23 @@ Run these commands from the project root:
 | `npm run start --workspace server` | Run the compiled API after building |
 | `npm run start --workspace client` | Serve the built client |
 
+## Known limitations
+
+- Email delivery is not implemented. Registration confirmation is shown in
+  the attendee's browser.
+- Ticketing is currently free; payment processing is not implemented.
+- QR ticket generation and QR-based check-in are not implemented.
+- Versioned database migrations are not configured. The server calls
+  `sequelize.sync()` at startup to create missing tables.
+- No automated test suite is currently included.
+
 ## Planned features
 
 - Versioned Sequelize migrations and a production-safe schema rollout process;
-  startup `sequelize.sync()` is currently used for missing tables.
-- Automated unit, API integration, and browser end-to-end tests, including
-  live PostgreSQL concurrency tests.
-- Email confirmations, reminders, and organizer/attendee notifications.
-- Paid ticketing, payment processing, ticket PDFs, check-in, and refunds.
+  the server currently synchronizes models at startup.
+- Automated unit, API integration, and browser end-to-end tests.
+- Add email confirmations, reminders, and organizer/attendee notifications.
+- Add paid ticketing, payment processing, QR-based check-in, and refunds.
 - Production deployment, monitoring, rate limiting, and operational
   documentation.
 - Richer landing-page layout templates and attendee communication workflows.
